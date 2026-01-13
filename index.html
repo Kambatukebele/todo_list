@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,100..1000;1,9..40,100..1000&display=swap"
+      rel="stylesheet"
+    />
+    <link href="./output.css" rel="stylesheet" />
+    <title>Todo List Basic</title>
+  </head>
+  <body>
+    <main
+      class="h-screen px-4 sm:px-0 sm:w-150 mx-auto flex justify-start items-center flex-col pt-4"
+    >
+      <section class="mb-5">
+        <h1 class="font-semibold text-3xl">Todo List Basics</h1>
+      </section>
+      <section class="w-full">
+        <!-- Input form and button -->
+        <form id="formInput" class="w-full flex flex-col gap-2 sm:flex-row">
+          <input
+            id="inputValue"
+            type="text"
+            placeholder="Enter your todo list here"
+            class="border border-gray-200 w-full py-3 rounded pl-2 text-base"
+            value=""
+          />
+          <button
+            id="add-button"
+            type="button"
+            class="px-4 w-full sm:w-fit cursor-pointer uppercase py-3 rounded bg-green-500 text-black text-base"
+          >
+            Add
+          </button>
+        </form>
+        <!-- List -->
+        <div id="lists_container" class="my-10 flex flex-col gap-6">
+          <!-- List card -->
+          <!-- <div
+            id="list_card"
+            class="w-full flex justify-between items-center gap-2"
+          >
+            <h6 class="font-semibold w-fit text-xl">List one</h6>
+            <div class="flex justify-center items-center gap-2">
+              <span
+                class="w-fit cursor-pointer px-2 rounded bg-red-500 text-white text-base block"
+              >
+                x
+              </span>
+              <input type="checkbox" class="block w-6 h-6" />
+            </div>
+          </div> -->
+        </div>
+      </section>
+
+      <script>
+        // 1. target the form and save it in a variable -> done
+        // 2. target the button "ADD" and save it in a variable -> done
+        // 3. target the list card and save it in a variable -> done
+        // 4. grab the value from the form before pressing add -> done
+        // 5. create an array variable that will hold the list card values as an object
+        // 6. when click on the ADD button, create an object and add it to the list card array
+        const formInput = document.querySelector("#formInput");
+        const addBtn = document.querySelector("#add-button");
+        const listsContainer = document.querySelector("#lists_container");
+        const listCard = document.querySelector(".list_card");
+        let lists = [];
+
+        // on click push to the list array
+        addTodo();
+        function addTodo() {
+          addBtn.addEventListener("click", (event) => {
+            event.preventDefault();
+            // grab the input value
+            let inputValue = event.target.previousElementSibling.value;
+            // push the value into the list array as an object
+            lists.push({
+              id:
+                Date.now().toString(36) + Math.random().toString(36).substr(2),
+              todo: inputValue,
+              isCompleted: false,
+            });
+            renderTodo();
+          });
+        }
+
+        function renderTodo() {
+          // Display dynamic list value
+          listsContainer.innerHTML = lists
+            .map((list, index) => {
+              const { id, todo, isCompleted } = list;
+              return `<div
+              id="list_card"
+              class="w-full flex justify-between items-center gap-2"
+            >
+              <h6 class="${
+                isCompleted ? `line-through` : ``
+              } font-medium w-fit text-xl capitalize">${todo}</h6>
+              <div class="flex justify-center items-center gap-2">
+                <span data-id="${id}"
+                  class="delete-btn w-fit cursor-pointer px-2 rounded bg-red-500 text-white text-base block"
+                >
+                  x
+                </span>
+                <input data-complete="${id}" type="checkbox" ${
+                isCompleted ?? "checked"
+              } class="complete-check block w-6 h-6" />
+              </div>
+            </div>
+            `;
+            })
+            .join("");
+          // Reset the form
+          formInput.reset();
+
+          listsContainer.addEventListener("click", (e) => {
+            if (e.target.classList.contains("delete-btn")) {
+              const id = e.target.dataset.id;
+              removeTodo(id);
+            }
+            if (e.target.classList.contains("complete-check")) {
+              const completeId = e.target.dataset.complete;
+              completedTodo(
+                completeId,
+                document.querySelector(".complete-check")
+              );
+            }
+          });
+        }
+        function removeTodo(id) {
+          lists = lists.filter((list) => list.id !== id);
+          renderTodo();
+        }
+        function completedTodo(id, checkboxEl) {
+          let findTodo = lists.find((list) => list.id === id);
+          checkboxEl.addEventListener("change", () => {
+            // lists = [...findTodo, (isCompleted = true)];
+            console.log(lists);
+          });
+        }
+      </script>
+    </main>
+  </body>
+</html>
