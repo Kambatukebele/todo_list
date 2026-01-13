@@ -23,7 +23,7 @@
         <!-- Input form and button -->
         <form id="formInput" class="w-full flex flex-col gap-2 sm:flex-row">
           <input
-            id="inputValue"
+            id="myInput"
             type="text"
             placeholder="Enter your todo list here"
             class="border border-gray-200 w-full py-3 rounded pl-2 text-base"
@@ -37,6 +37,23 @@
             Add
           </button>
         </form>
+        <!-- Error message -->
+        <div
+          id="error-message"
+          class="hidden w-full justify-center items-center my-2"
+        >
+          <span class="text-sm text-red-500">Input can not be empty</span>
+        </div>
+        <!-- Count completed and uncompleted todo -->
+        <div class="w-full flex justify-between items-center my-4">
+          <span id="uncompleted" class="capitalize text-sm font-medium"
+            >uncompleted: 0</span
+          >
+
+          <span id="completed" class="capitalize text-sm font-medium"
+            >Completed: 0</span
+          >
+        </div>
         <!-- List -->
         <div id="lists_container" class="my-10 flex flex-col gap-6">
           <!-- List card -->
@@ -58,17 +75,16 @@
       </section>
 
       <script>
-        // 1. target the form and save it in a variable -> done
-        // 2. target the button "ADD" and save it in a variable -> done
-        // 3. target the list card and save it in a variable -> done
-        // 4. grab the value from the form before pressing add -> done
-        // 5. create an array variable that will hold the list card values as an object
-        // 6. when click on the ADD button, create an object and add it to the list card array
         const formInput = document.querySelector("#formInput");
         const addBtn = document.querySelector("#add-button");
         const listsContainer = document.querySelector("#lists_container");
         const listCard = document.querySelector(".list_card");
         let lists = [];
+
+        let countUncompleted = document.querySelector("#uncompleted");
+        let countCompleted = document.querySelector("#completed");
+
+        const errorMessage = document.querySelector("#error-message");
 
         listsContainer.addEventListener("click", (e) => {
           if (e.target.classList.contains("delete-btn")) {
@@ -83,14 +99,26 @@
             );
           }
         });
+        // remove the error message
 
-        // on click push to the list array
+        document.querySelector("#myInput").addEventListener("click", () => {
+          errorMessage.classList.replace("flex", "hidden");
+        });
+
         addTodo();
         function addTodo() {
           addBtn.addEventListener("click", (event) => {
             event.preventDefault();
+
             // grab the input value
             let inputValue = event.target.previousElementSibling.value;
+            // some simple validation
+            if (inputValue === "") {
+              //show error message
+              errorMessage.classList.replace("hidden", "flex");
+              return;
+            }
+            // on click push to the list array
             // push the value into the list array as an object
             lists.push({
               id:
@@ -99,6 +127,7 @@
               isCompleted: false,
             });
             renderTodo();
+            unCompletedTodo(lists);
           });
         }
 
@@ -134,8 +163,10 @@
         function removeTodo(id) {
           lists = lists.filter((list) => list.id !== id);
           renderTodo();
+          countCompletedFunc(lists);
+          unCompletedTodo(lists);
         }
-
+        // function to complete the Todo
         function completedTodo(id, checkboxEl) {
           checkboxEl.forEach((check, index) => {
             check.addEventListener("change", () => {
@@ -147,9 +178,28 @@
                 findTodo.isCompleted = false;
               }
 
+              countCompletedFunc(lists);
+              unCompletedTodo(lists);
               renderTodo();
             });
           });
+        }
+
+        //function to count the completed Todo
+        function countCompletedFunc(countCompletedList) {
+          let totalCompleted = countCompletedList.filter((completed) => {
+            return completed.isCompleted == true;
+          });
+
+          return (countCompleted.innerHTML = `Completed: ${totalCompleted.length}`);
+        }
+        //function to count the unCompleted Todo
+        function unCompletedTodo(countUnCompletedList) {
+          let totalUncompleted = countUnCompletedList.filter((completed) => {
+            return completed.isCompleted == false;
+          });
+
+          return (countUncompleted.innerHTML = `Uncompleted: ${totalUncompleted.length}`);
         }
       </script>
     </main>
