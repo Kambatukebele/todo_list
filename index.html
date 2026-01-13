@@ -70,6 +70,20 @@
         const listCard = document.querySelector(".list_card");
         let lists = [];
 
+        listsContainer.addEventListener("click", (e) => {
+          if (e.target.classList.contains("delete-btn")) {
+            const id = e.target.dataset.id;
+            removeTodo(id);
+          }
+          if (e.target.classList.contains("complete-check")) {
+            const completeId = e.target.dataset.complete;
+            completedTodo(
+              completeId,
+              document.querySelectorAll(".complete-check")
+            );
+          }
+        });
+
         // on click push to the list array
         addTodo();
         function addTodo() {
@@ -107,7 +121,7 @@
                   x
                 </span>
                 <input data-complete="${id}" type="checkbox" ${
-                isCompleted ?? "checked"
+                isCompleted ? "checked" : ""
               } class="complete-check block w-6 h-6" />
               </div>
             </div>
@@ -116,30 +130,25 @@
             .join("");
           // Reset the form
           formInput.reset();
-
-          listsContainer.addEventListener("click", (e) => {
-            if (e.target.classList.contains("delete-btn")) {
-              const id = e.target.dataset.id;
-              removeTodo(id);
-            }
-            if (e.target.classList.contains("complete-check")) {
-              const completeId = e.target.dataset.complete;
-              completedTodo(
-                completeId,
-                document.querySelector(".complete-check")
-              );
-            }
-          });
         }
         function removeTodo(id) {
           lists = lists.filter((list) => list.id !== id);
           renderTodo();
         }
+
         function completedTodo(id, checkboxEl) {
-          let findTodo = lists.find((list) => list.id === id);
-          checkboxEl.addEventListener("change", () => {
-            // lists = [...findTodo, (isCompleted = true)];
-            console.log(lists);
+          checkboxEl.forEach((check, index) => {
+            check.addEventListener("change", () => {
+              let findTodo = lists.find((list) => list.id === id);
+
+              if (findTodo.isCompleted === false) {
+                findTodo.isCompleted = true;
+              } else {
+                findTodo.isCompleted = false;
+              }
+
+              renderTodo();
+            });
           });
         }
       </script>
